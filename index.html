@@ -1,0 +1,15 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>portalhelper</title><style>body{font:15px/1.5 system-ui,sans-serif;max-width:860px;margin:2rem auto;padding:0 1rem;color:#222}textarea,input{width:100%;box-sizing:border-box;font:inherit;padding:.5rem;border:1px solid #bbb;border-radius:6px}textarea{min-height:140px;font-family:ui-monospace,monospace}button{font:inherit;padding:.4rem .9rem;margin:.4rem .4rem .4rem 0;border:1px solid #444;background:#fff;border-radius:6px;cursor:pointer}table{border-collapse:collapse;width:100%;margin:.6rem 0}td,th{border:1px solid #ccc;padding:.3rem .5rem;text-align:left}pre{background:#f4f4f4;padding:.7rem;border-radius:6px;white-space:pre-wrap;overflow:auto}.bad{background:#fde8e8}.ok{background:#e8f7e8}small{color:#666}@media(prefers-color-scheme:dark){body{background:#181818;color:#ddd}textarea,input,button{background:#222;color:#ddd;border-color:#666}pre{background:#252525}td,th{border-color:#444}.bad{background:#4a2222}.ok{background:#1f3a1f}small{color:#999}}</style></head><body>
+<h1>portalhelper</h1><p>Write the steps of a repetitive portal or legacy-system task once. Run the checklist each time, reset when done. Saved in this browser only.</p>
+<input id="name" placeholder="Task, e.g. Monthly vendor portal invoice upload"><textarea id="items" placeholder="One step per line: log in, open Invoices, click New, attach PDF, submit, save confirmation number"></textarea>
+<button onclick="addList()">Save task</button><div id="lists"></div><script>
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));
+const KEY=document.title;let S=JSON.parse(localStorage.getItem(KEY)||"{\"lists\":{}}");
+const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
+function draw(){const L=document.getElementById("lists");L.innerHTML=Object.entries(S.lists).map(([n,l])=>{const done=l.items.filter(i=>i.done).length;
+ return "<h3>"+esc(n)+" <small>"+done+"/"+l.items.length+"</small></h3>"+l.items.map((i,x)=>"<label style=\"display:block\"><input type=\"checkbox\" style=\"width:auto\" "+(i.done?"checked":"")+" onchange=\"tog(&quot;"+encodeURIComponent(n)+"&quot;,"+x+")\"> "+esc(i.t)+"</label>").join("")+"<button onclick=\"reset(&quot;"+encodeURIComponent(n)+"&quot;)\">Reset</button><button onclick=\"del(&quot;"+encodeURIComponent(n)+"&quot;)\">Delete</button>"}).join("")}
+function tog(n,x){n=decodeURIComponent(n);S.lists[n].items[x].done=!S.lists[n].items[x].done;save();draw()}
+function reset(n){n=decodeURIComponent(n);S.lists[n].items.forEach(i=>i.done=false);save();draw()}
+function del(n){delete S.lists[decodeURIComponent(n)];save();draw()}
+function addList(){const n=document.getElementById("name").value.trim(),items=document.getElementById("items").value.split(/\n/).map(s=>s.trim()).filter(Boolean);if(!n||!items.length)return;S.lists[n]={items:items.map(t=>({t,done:false}))};save();document.getElementById("name").value="";document.getElementById("items").value="";draw()}
+draw();
+</script></body></html>
